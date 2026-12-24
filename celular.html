@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casa que Avisa</title>
+<style>
+:root{--bg:#0c0c10;--card:#17171d;--line:#2b2b34;--tx:#f4f4f6;--mut:#a9a9b6;--am:#FACC15;--ok:#4ade80;--mal:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px}h1{font-size:1.15rem;margin:0}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}.novo{border-color:var(--am)}
+.card h2{margin:0;font-size:1.4rem}.mut{color:var(--mut);font-size:.92rem}.foto{width:100%;border-radius:12px;margin:12px 0;display:block}
+.bt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}button,a.b{font:700 1rem system-ui;border:1px solid var(--line);border-radius:14px;padding:14px 10px;min-height:52px;background:#22222b;color:var(--tx);text-align:center;text-decoration:none;cursor:pointer}
+button.on{background:var(--am);color:#111}.p190{grid-column:1/-1;background:#7f1d1d!important;border-color:#b91c1c!important}.largo{grid-column:1/-1}
+button:focus-visible,a:focus-visible{outline:3px solid var(--am);outline-offset:2px}#msg{min-height:1.5em}
+</style></head><body><main>
+<header><h1 id="casa">Casa que Avisa</h1><button id="som" style="padding:8px 12px;min-height:40px">Ligar som</button></header>
+<p id="msg" class="mut" role="status">Conectando…</p><section id="lista" aria-live="polite"></section>
+<p class="mut">Deixe esta página aberta: o navegador só toca o aviso com ela na tela. Nada liga sozinho. Em caso de invasão, não vá conferir: ligue 190.</p>
+</main><script>
+const chave=new URLSearchParams(location.search).get('chave')||'',$=s=>document.querySelector(s);
+const url=(p,q={})=>p+'?'+new URLSearchParams({...q,chave});
+let som=null,vistos=new Set(),desenho='',recado='';
+$('#som').onclick=()=>{som=som||new AudioContext();som.resume();$('#som').textContent='Som ligado';bip()};
+function bip(){if(!som)return;[0,.25,.5].forEach(d=>{const o=som.createOscillator(),g=som.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g).connect(som.destination);o.start(som.currentTime+d);o.stop(som.currentTime+d+.15)})}
+function el(t,txt,at={}){const e=document.createElement(t);if(txt)e.textContent=txt;Object.assign(e,at);return e}
+async function agir(id,acao){
+  if(acao==='sirene'&&!document.querySelector('.sirene.on')&&!confirm('Ligar a sirene agora?'))return;
+  const janela=(acao==='vizinho'||acao==='central')?window.open('','_blank'):null;
+  try{const r=await fetch(url('/responder',{alerta:id,acao}),{method:'POST'}),j=await r.json();
+    if(!r.ok)throw Error(j.erro);
+    if(j.link&&janela)janela.location=j.link;
+    recado=j.simulado?(j.ligado?'Ligado (simulado: nenhum aparelho configurado).':'Desligado (simulado).'):'';
+  }catch(e){if(janela)janela.close();recado='Não deu certo: '+e.message}
+  desenho='';ler()}
+async function ler(){
+  let e;try{const r=await fetch(url('/estado'));if(!r.ok)throw 0;e=await r.json()}catch(_){$('#msg').textContent='Sem contato com a casa. Tentando de novo…';return}
+  $('#casa').textContent=e.casa;const abertos=e.alertas.filter(a=>a.aberto);
+  $('#msg').textContent=recado||(abertos.length?'Olhe antes de decidir.':'Tudo calmo. Olhando agora.');
+  abertos.forEach(a=>{const k=a.id+':'+a.lembrado;if(!vistos.has(k)){vistos.add(k);bip();navigator.vibrate&&navigator.vibrate([200,100,200])}});
+  const novo=JSON.stringify([e.alertas,e.ligado]);if(novo===desenho)return;desenho=novo;
+  const L=$('#lista');L.textContent='';
+  e.alertas.forEach(a=>{const c=el('article','',{className:'card'+(a.aberto?' novo':'')});
+    c.append(el('h2',a.lugar),el('div',`${a.motivo} · ${new Date(a.hora*1000).toLocaleTimeString('pt-BR')}${a.vezes>1?' · '+a.vezes+' vezes':''}`,{className:'mut'}));
+    if(a.foto)c.append(el('img','',{className:'foto',src:url('/foto/'+a.id,{v:a.vezes}),alt:'Foto do alerta em '+a.lugar}));
+    if(a.aberto){const b=el('div','',{className:'bt'});
+      const bt=(t,acao,cls='')=>{const x=el('button',t,{className:cls});x.onclick=()=>agir(a.id,acao);b.append(x)};
+      bt(e.ligado.luz?'Desligar luz':'Ligar luz','luz',e.ligado.luz?'on':'');
+      bt(e.ligado.sirene?'Desligar sirene':'Tocar sirene','sirene','sirene '+(e.ligado.sirene?'on':''));
+      bt('Avisar vizinho','vizinho');bt('Avisar central','central');
+      b.append(el('a','Invasão? Ligar 190',{className:'b p190',href:'tel:190'}));
+      bt('Era alarme falso','falso');bt('Resolvido','encerrar');c.append(b)}
+    else c.append(el('div','Encerrado: '+(a.respostas.map(r=>({luz:'luz',sirene:'sirene',vizinho:'vizinho',central:'central',falso:'alarme falso',encerrar:'resolvido'})[r.acao]).join(', ')),{className:'mut'}));
+    L.append(c)})}
+ler();setInterval(ler,1500);
+</script></body></html>

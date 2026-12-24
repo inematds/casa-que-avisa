@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador · Casa que Avisa</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@700;800&display=swap');
+:root{--bg:#0c0c10;--card:#17171d;--line:#2b2b34;--tx:#f4f4f6;--mut:#a9a9b6;--am:#FACC15;--ok:#4ade80;--mal:#f87171;--az:#38bdf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Sora,system-ui;margin:0}.w{max-width:1240px;margin:auto;padding:20px}
+header{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-bottom:16px}header h1{font-size:1.6rem}header span{color:var(--mut)}
+.selo{background:var(--am);color:#111;font-weight:700;border-radius:99px;padding:2px 12px;font-size:.85rem}
+.g{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,380px);gap:22px;align-items:start}
+.casa{background:#101622;border:1px solid var(--line);border-radius:20px;overflow:hidden}.casa svg{display:block;width:100%;height:auto}
+.fone{background:#000;border:8px solid #33333d;border-radius:38px;padding:18px 16px;min-height:560px;display:flex;flex-direction:column;gap:12px}
+.fone h2{font-size:1.5rem}.fone .topo{display:flex;justify-content:space-between;color:var(--mut);font-size:.85rem}
+.vista{background:#1a2232;border-radius:14px;overflow:hidden}.vista svg{display:block;width:100%}
+.bt{display:grid;grid-template-columns:1fr 1fr;gap:9px}button{font:700 1rem Inter,system-ui;color:var(--tx);background:#22222b;border:1px solid var(--line);border-radius:13px;padding:12px 8px;min-height:50px;cursor:pointer}
+button:hover{border-color:var(--am)}button:focus-visible{outline:3px solid var(--am);outline-offset:2px}button:disabled{opacity:.4;cursor:default}
+.p{background:#7f1d1d;border-color:#b91c1c}.am{background:var(--am);color:#111;border-color:var(--am)}.l{grid-column:1/-1}
+.cenas{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.res{border-left:5px solid var(--am);background:var(--card);border-radius:12px;padding:14px 16px;min-height:88px}.res.bom{border-color:var(--ok)}.res.ruim{border-color:var(--mal)}
+.mut{color:var(--mut);font-size:.93rem}#placar b{color:var(--am)}
+.cone{opacity:.22;transition:opacity .3s}.cone.on{opacity:.75}.luz{opacity:0;transition:opacity .3s}.luz.on{opacity:.75}
+.onda{opacity:0}.tocando .onda{animation:o 1s infinite}.tocando .onda+.onda{animation-delay:.3s}@keyframes o{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.6)}}
+.onda{transform-box:fill-box;transform-origin:center}#quem{transition:transform 1.6s ease-in-out}
+@media(max-width:820px){.g{grid-template-columns:minmax(0,1fr)}.fone{min-height:0}.w{padding:14px}}
+@media(prefers-reduced-motion:reduce){#quem{transition:none}.tocando .onda{animation:none;opacity:.8}}
+</style></head><body><div class="w">
+<header><h1>Casa que Avisa</h1><span class="selo">simulação</span><span>O sensor avisa. Você olha. Você decide.</span></header>
+<div class="g"><div>
+<div class="casa" id="casa"><svg viewBox="0 0 800 500" role="img" aria-label="Casa simulada vista de cima, com sensores no portão, no quintal e na garagem">
+<defs><radialGradient id="lz"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="500" fill="#14261d"/><rect y="400" width="800" height="100" fill="#23252d"/><path d="M0 450H800" stroke="#565a68" stroke-width="4" stroke-dasharray="30 22"/>
+<rect x="60" y="30" width="680" height="350" fill="#1b3527" stroke="#7b8190" stroke-width="8"/><rect x="330" y="374" width="120" height="13" fill="#FACC15"/><text x="390" y="365" fill="#fff" font-size="18" text-anchor="middle">Portão</text>
+<rect x="355" y="260" width="70" height="114" fill="#3b4150"/>
+<path class="cone" id="c-portao" d="M390 262L300 440H480Z" fill="#38bdf8"/><path class="cone" id="c-quintal" d="M560 110L735 45V215Z" fill="#38bdf8"/><path class="cone" id="c-garagem" d="M215 250L85 200V345Z" fill="#38bdf8"/>
+<rect x="215" y="85" width="345" height="177" rx="6" fill="#39404f" stroke="#a9b0c0" stroke-width="5"/><path d="M345 85V262M345 175H560" stroke="#a9b0c0" stroke-width="4"/>
+<text x="280" y="180" fill="#dfe3ec" font-size="18" text-anchor="middle">Garagem</text><text x="452" y="135" fill="#dfe3ec" font-size="18" text-anchor="middle">Sala</text><text x="452" y="225" fill="#dfe3ec" font-size="18" text-anchor="middle">Quartos</text><text x="650" y="355" fill="#cfe9d9" font-size="18" text-anchor="middle">Quintal</text>
+<g fill="#38bdf8" stroke="#fff" stroke-width="3"><circle cx="390" cy="262" r="10"/><circle cx="560" cy="110" r="10"/><circle cx="215" cy="250" r="10"/></g>
+<circle class="luz" id="l-portao" cx="390" cy="370" r="125" fill="url(#lz)"/><circle class="luz" id="l-quintal" cx="655" cy="130" r="125" fill="url(#lz)"/><circle class="luz" id="l-garagem" cx="135" cy="275" r="125" fill="url(#lz)"/>
+<g id="sirene"><circle class="onda" cx="452" cy="85" r="60" fill="none" stroke="#f87171" stroke-width="7"/><circle class="onda" cx="452" cy="85" r="60" fill="none" stroke="#f87171" stroke-width="7"/><circle cx="452" cy="85" r="13" fill="#f87171" stroke="#fff" stroke-width="3"/></g>
+<g id="quem" transform="translate(-80 450)"><circle r="21" fill="#FACC15"/><text id="ico" y="9" text-anchor="middle" font-size="25">?</text></g>
+</svg></div>
+<div class="cenas" id="cenas" aria-label="Escolha o que acontece"></div>
+<div class="res" id="res" role="status">Escolha uma situação acima. O sensor vai avisar no celular ao lado, sem dizer quem é: é assim na vida real.</div>
+<p class="mut" id="placar"></p>
+</div>
+<div class="fone" id="fone" aria-label="Celular simulado"></div></div>
+<p class="mut">Situações, casa e resultados são inventados para treinar a decisão. Nenhum aparelho é ligado e nada é enviado.</p>
+</div><script>
+const E=`<rect width="320" height="170" fill="#182338"/><path d="M0 130H320V170H0Z" fill="#2b3446"/>`;
+const CENAS=[
+ {id:'gato',nome:'2h10 · quintal',s:'quintal',pos:[655,140],ico:'🐈',svg:E+`<path d="M130 130q-5-32 20-34l4-14 9 9h12l9-9 3 16q22 8 14 32z" fill="#0c0f16"/><circle cx="162" cy="101" r="3" fill="#FACC15"/><circle cx="175" cy="101" r="3" fill="#FACC15"/>`,certo:['falso','luz'],diz:'Era um gato. Quem olhou a imagem encerrou sem acordar a rua.'},
+ {id:'entrega',nome:'15h · portão',s:'portao',pos:[390,425],ico:'📦',svg:E+`<g fill="#0c0f16"><circle cx="160" cy="52" r="17"/><path d="M134 135V88q26-22 52 0v47z"/></g><rect x="140" y="92" width="42" height="34" fill="#b98a4e"/>`,certo:['falso'],diz:'Era uma entrega. Sirene aqui assustaria um trabalhador.'},
+ {id:'filho',nome:'23h40 · garagem',s:'garagem',pos:[135,280],ico:'🔑',svg:E+`<rect x="30" y="55" width="110" height="80" fill="#39404f"/><g fill="#0c0f16"><circle cx="205" cy="56" r="16"/><path d="M181 135V90q24-20 48 0v45z"/></g><circle cx="177" cy="104" r="6" fill="#FACC15"/><path d="M177 104H160" stroke="#FACC15" stroke-width="4"/>`,certo:['falso','luz'],diz:'Era alguém da casa, com a chave na mão. É por isso que o sistema nunca responde sozinho.'},
+ {id:'muro',nome:'3h25 · quintal',s:'quintal',pos:[690,120],ico:'⚠️',svg:E+`<rect x="0" y="72" width="320" height="62" fill="#4a5468"/><g fill="#0c0f16"><circle cx="190" cy="38" r="15"/><path d="M160 84q6-34 34-32 26 4 22 34l-14 34h-12l4-32-18-2-14 32h-12z"/></g>`,perigo:1,certo:['190'],diz:'Alguém pulou o muro. O certo é ficar dentro, de porta trancada, e ligar 190. Luz, sirene e vizinho ajudam, mas não substituem a polícia.'}
+];
+const NOME={portao:'Portão da frente',quintal:'Quintal dos fundos',garagem:'Garagem'},$=s=>document.querySelector(s);
+let cena=null,luz=false,sir=false,vista=false,fez=[],ok=0,total=0;
+function fone(){const f=$('#fone');
+ if(!cena){f.innerHTML='<div class="topo"><span>Minha casa</span><span>ao vivo</span></div><h2 style="margin-top:40px">Tudo calmo</h2><p class="mut">Três sensores olhando: portão, quintal e garagem.</p>';return}
+ f.innerHTML=`<div class="topo"><span>Minha casa</span><span>${cena.nome.split(' · ')[0]}</span></div><h2>${NOME[cena.s]}</h2><div class="mut">Movimento detectado</div>
+ ${vista?`<div class="vista"><svg viewBox="0 0 320 170" role="img" aria-label="Imagem simulada da câmera">${cena.svg}</svg></div>`:'<button class="am" data-a="ver">Ver a câmera</button>'}
+ <div class="bt"><button data-a="luz" class="${luz?'am':''}">${luz?'Desligar luz':'Ligar luz'}</button><button data-a="sirene" class="${sir?'am':''}">${sir?'Desligar sirene':'Tocar sirene'}</button><button data-a="vizinho" class="l">Avisar vizinho</button><button data-a="190" class="p l">Invasão? Ligar 190</button><button data-a="falso" class="l">Está tudo bem, encerrar</button></div>`}
+function pinta(){['portao','quintal','garagem'].forEach(s=>{$('#c-'+s).classList.toggle('on',!!cena&&cena.s===s);$('#l-'+s).classList.toggle('on',luz&&!!cena&&cena.s===s)});$('#sirene').classList.toggle('tocando',sir)}
+function res(t,c=''){$('#res').textContent=t;$('#res').className='res '+c}
+function abrir(c){cena=c;luz=sir=vista=false;fez=[];$('#ico').textContent='?';$('#quem').setAttribute('transform',`translate(${c.pos[0]} ${c.pos[1]})`);res('O celular tocou: '+NOME[c.s]+'. O que você faz primeiro?');fone();pinta()}
+function fim(bom,t){total++;if(bom)ok++;$('#ico').textContent=cena.ico;res(t+' '+cena.diz,bom?'bom':'ruim');$('#placar').innerHTML=`Boas decisões: <b>${ok} de ${total}</b>`;const s=cena.s;luz=sir=false;cena=null;vista=false;fone();pinta()}
+$('#fone').onclick=e=>{const a=e.target.dataset.a;if(!a||!cena)return;fez.push(a);
+ if(a==='ver'){vista=true;res('Agora você sabe mais do que o sensor. Decida.')}
+ if(a==='luz'){luz=!luz;res(luz?'Luz acesa no local. Olhe a câmera antes do próximo passo.':'Luz apagada.')}
+ if(a==='sirene'){sir=!sir;if(sir&&!vista)return fim(false,'Você tocou a sirene sem olhar.');if(sir&&!cena.perigo)return fim(false,'A sirene acordou a rua.');res(sir?'Sirene tocando. Continue dentro de casa e ligue 190.':'Sirene desligada.')}
+ if(a==='vizinho')res('Mensagem pronta: "Pode olhar de longe e me dizer o que vê? Não vá até lá."');
+ if(a==='190')return fim(!!cena.perigo&&vista,cena.perigo?(vista?'Boa decisão.':'Ligar foi certo, mas olhar a câmera primeiro ajuda a contar o que acontece.'):'Não era invasão.');
+ if(a==='falso')return fim(!cena.perigo&&vista,cena.perigo?'Você encerrou com alguém dentro do terreno.':vista?'Boa decisão.':'Deu certo por sorte: você encerrou sem olhar.');
+ fone();pinta()};
+CENAS.forEach((c,i)=>{const b=document.createElement('button');b.textContent=`${i+1}. ${c.nome}`;b.id='cena-'+c.id;b.onclick=()=>abrir(c);$('#cenas').append(b)});fone();
+</script></body></html>

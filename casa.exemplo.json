@@ -1,0 +1,21 @@
+{
+  "nome": "Minha casa",
+  "porta": 8190,
+  "lembrar_em_s": 30,
+  "sirene_max_s": 60,
+  "guardar_dias": 7,
+  "sensores": {
+    "portao": "Portão da frente",
+    "quintal": "Quintal dos fundos",
+    "garagem": "Garagem"
+  },
+  "respostas": {
+    "luz": {"ligar": [], "desligar": []},
+    "sirene": {"ligar": [], "desligar": []}
+  },
+  "contatos": {
+    "vizinho": {"nome": "Vizinho de confiança", "telefone": ""},
+    "central": {"nome": "Central de segurança", "telefone": ""}
+  },
+  "ao_avisar": []
+}

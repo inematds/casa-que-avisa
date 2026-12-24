@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+saida/
+casa.json
+*.codex.log
+logs/
